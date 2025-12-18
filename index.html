@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>かけ算九九 フラッシュカード</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'UD デジタル 教科書体 N-B', 'BIZ UDPゴシック', 'Hiragino Kaku Gothic ProN', 'メイリオ', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 30px;
+            padding: 60px 40px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+        }
+
+        .question {
+            font-size: 9rem;
+            font-weight: bold;
+            color: #2d3748;
+            line-height: 1.3;
+            letter-spacing: 0.05em;
+        }
+
+        .multiplication-sign {
+            color: #2d3748;
+            margin: 0;
+            font-family: Arial, sans-serif;
+            font-weight: normal;
+        }
+
+        .answer {
+            font-size: 9rem;
+            font-weight: bold;
+            color: #2d3748;
+            margin: 0;
+        }
+
+        .equation {
+            font-size: 9rem;
+            font-weight: bold;
+            color: #2d3748;
+            line-height: 1.3;
+            letter-spacing: 0.05em;
+        }
+
+        .equals-sign {
+            color: #2d3748;
+            margin: 0;
+            font-family: Arial, sans-serif;
+            font-weight: normal;
+        }
+
+        .answer-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .problem-reference {
+            position: absolute;
+            top: -50px;
+            left: 0;
+            right: 0;
+            font-size: 1.5rem;
+            color: #718096;
+            font-weight: normal;
+            text-align: center;
+        }
+
+        /* レスポンシブ対応 */
+        @media (max-width: 600px) {
+
+            .question,
+            .answer,
+            .equation {
+                font-size: 6rem;
+            }
+
+            .card {
+                padding: 40px 30px;
+                min-height: 350px;
+            }
+        }
+
+        @media (max-width: 400px) {
+
+            .question,
+            .answer,
+            .equation {
+                font-size: 4.5rem;
+            }
+
+            .multiplication-sign,
+            .equals-sign {
+                margin: 0 2px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="card" id="card" onclick="handleClick()">
+            <div id="content"></div>
+        </div>
+    </div>
+
+    <script>
+        // 全ての問題を生成（1×1から9×9まで）
+        function generateAllProblems() {
+            const problems = [];
+            for (let i = 1; i <= 9; i++) {
+                for (let j = 1; j <= 9; j++) {
+                    problems.push({ num1: i, num2: j, answer: i * j });
+                }
+            }
+            return problems;
+        }
+
+        // 配列をシャッフル（Fisher-Yatesアルゴリズム）
+        function shuffle(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        // 状態管理
+        let allProblems = generateAllProblems();
+        let currentRound = shuffle(allProblems);
+        let currentIndex = 0;
+        let showingAnswer = false;
+
+        // 問題を表示
+        function showQuestion() {
+            const problem = currentRound[currentIndex];
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="question">
+                    <span>${problem.num1}</span><span class="multiplication-sign">×</span><span>${problem.num2}</span>
+                </div>
+            `;
+            showingAnswer = false;
+        }
+
+        // 答えを表示
+        function showAnswer() {
+            const problem = currentRound[currentIndex];
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="answer-container">
+                    <div class="problem-reference">${problem.num1}×${problem.num2}=</div>
+                    <div class="answer">${problem.answer}</div>
+                </div>
+            `;
+            showingAnswer = true;
+        }
+
+        // クリックハンドラ
+        function handleClick() {
+            if (!showingAnswer) {
+                // 問題表示中 → 答えを表示
+                showAnswer();
+            } else {
+                // 答え表示中 → 次の問題へ
+                currentIndex++;
+
+                if (currentIndex >= currentRound.length) {
+                    // 1ラウンド終了 → 新しいラウンドを開始
+                    currentRound = shuffle(allProblems);
+                    currentIndex = 0;
+                }
+
+                showQuestion();
+            }
+        }
+
+        // 初期化
+        showQuestion();
+    </script>
+</body>
+
+</html>
